@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PASS Clap</title>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--tx:#0f172a;--mu:#64748b;--pr:#4f46e5;--ok:#059669;--ko:#e11d48;--wa:#d97706;--bd:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+#app{max-width:1000px;margin:0 auto;padding:0 16px 40px}
+.narrow{max-width:720px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:12px;padding:18px 4px;flex-wrap:wrap}
+.logo{width:48px;height:48px;border-radius:14px;background:#6d3df0;display:flex;align-items:center;justify-content:center}
+.brand{font-size:24px;font-weight:800;letter-spacing:-.5px}.brand span{color:var(--pr)}
+.live{font-size:13px;font-weight:600;color:#047857;background:#d1fae5;border:1px solid #a7f3d0;border-radius:99px;padding:4px 12px}
+.hero{text-align:center;margin:18px 0 22px}.hero h1{font-size:34px;margin:0 0 6px;letter-spacing:-1px}
+.hero p{margin:0;color:var(--mu)}
+.nameBox{max-width:420px;margin:0 auto 22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}.hero h1{font-size:26px}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:24px;margin-bottom:14px;box-shadow:0 1px 3px #0f172a0d}
+.big{display:flex;flex-direction:column;padding:32px}
+.big h2{font-size:22px;margin:18px 0 8px}.big p{color:var(--mu);margin:0 0 20px;font-size:16px}
+.ico{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.ico.ind{background:#eef2ff;color:#4f46e5}.ico.grn{background:#d1fae5;color:#059669}
+.spacer{flex:1}
+h1{margin:0 0 4px;font-size:26px}h2{font-size:18px;margin:18px 0 8px}
+.muted{color:var(--mu);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,textarea{width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);background:#fff;color:var(--tx);font:inherit}
+input:focus,textarea:focus{outline:2px solid #c7d2fe;border-color:var(--pr)}
+.codein{text-align:center;font-family:ui-monospace,Menlo,monospace;letter-spacing:4px;font-weight:700;text-transform:uppercase;margin-bottom:16px;padding:18px}
+.codein::placeholder{letter-spacing:3px;color:#94a3b8}
+textarea{min-height:180px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+button{width:100%;padding:16px;border:0;border-radius:14px;background:var(--pr);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:filter .15s}
+button:hover:not(:disabled){filter:brightness(1.08)}
+button.grn{background:var(--ok)}
+button.sec{background:#fff;color:var(--pr);border:2px solid var(--pr)}
+button.ghost{background:#fff;color:var(--tx);border:1px solid var(--bd)}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.timer{font-size:28px;font-variant-numeric:tabular-nums}
+.timer.low{color:#f87171}
+.qNum.fl{outline:3px solid #f59e0b;outline-offset:1px}
+.cdBox{background:linear-gradient(135deg,#1e1b4b,#4338ca);color:#fff;border-radius:18px;padding:14px 18px;margin:12px 0;text-align:center}
+.cdBox b{font-size:22px}
+.chipRow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.chipRow button{width:auto;margin:0;padding:8px 12px;font-size:13px}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin-bottom:14px}
+#bar{height:100%;width:100%;background:var(--pr);transition:width .25s linear}
+.q{font-weight:700;font-size:17px;margin:0 0 14px}
+.choice{text-align:left;justify-content:flex-start;align-items:flex-start;background:#fff;color:var(--tx);border:2px solid var(--bd);font-weight:500}
+.choice b{background:var(--bd);border-radius:8px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.choice.on{border-color:var(--pr);background:#eef2ff}.choice.on b{background:var(--pr);color:#fff}
+.center{text-align:center}.qr{background:#fff;border-radius:14px;padding:8px;width:260px;height:260px;border:1px solid var(--bd)}
+.code{font-size:34px;letter-spacing:6px;font-weight:800;font-family:ui-monospace,monospace}
+.pill{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);margin:3px;font-size:14px}
+.rank{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}
+.rank:last-child{border:0}.me{color:var(--pr);font-weight:800}
+.it{padding:10px;border-radius:10px;border:1px solid var(--bd);margin:6px 0;font-size:14px;display:flex;gap:8px}
+.it.good{background:#ecfdf5;border-color:#6ee7b7}.it.miss{background:#fffbeb;border-color:#fcd34d}.it.bad{background:#fff1f2;border-color:#fda4af}
+.it b{min-width:20px}.tag{font-size:11px;font-weight:800;text-transform:uppercase;display:block}
+.figph{border:1px dashed var(--bd);border-radius:12px;padding:12px;margin:8px 0 14px;text-align:center;font-size:14px;color:#555}.figph button{width:auto;margin-top:8px}.hd .pdfbtn{margin-left:auto;width:auto;background:#fff;color:#333;border:1px solid var(--bd);border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;box-shadow:none}
+.fig{display:block;max-width:100%;margin:8px auto 14px;border:1px solid var(--bd);border-radius:12px;background:#fff}
+.enonce{margin:6px 0 14px}.enonce summary{cursor:pointer;font-weight:600;color:var(--pr,#4f46e5);padding:8px 0}
+.expl{background:#eef2ff;border-radius:12px;padding:12px;font-size:14px;margin-top:10px;white-space:pre-line}
+.reflexBox{background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:8px;color:#78350f}
+.goalStrip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--bd);border-radius:18px;padding:12px 16px;margin-bottom:14px;font-size:13px}
+.goalInputs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.goalInputs input{width:auto;padding:7px 10px;border-radius:10px;font-size:13px}
+.trapCard{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.trapItem{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--tx);margin:6px 0;cursor:pointer}
+.trapItem input{width:auto;margin:3px 0 0}
+.badge{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;color:#fff}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:14px;text-align:center;background:var(--bg);cursor:pointer;margin-top:8px}
+.drop:hover{border-color:var(--pr)}
+.status{font-size:13px;font-weight:600;color:var(--pr);margin-top:8px;min-height:18px}
+.coachBox{background:linear-gradient(135deg,#eef2ff 0%,#ecfdf5 100%);border:1px solid #c7d2fe;border-radius:18px;padding:16px;margin-bottom:16px}
+.coachTag{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;background:#4f46e5;color:#fff;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
+@media(max-width:600px){.modeGrid{grid-template-columns:1fr}}
+.modeOpt{border:2px solid var(--bd);border-radius:14px;padding:12px;background:#fff;color:var(--tx);cursor:pointer;text-align:left;margin-top:0;display:block;width:100%}
+.modeOpt.active{border-color:var(--pr);background:#eef2ff}
+.modeOpt b{display:block;font-size:14px;margin-bottom:2px}
+.modeOpt span{display:block;font-size:12px;color:var(--mu);font-weight:400}
+.tabShell{border:3px solid #1e293b;border-radius:28px;padding:16px;background:#f1f5f9;box-shadow:0 12px 30px #0f172a1a}
+.tabBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#0f172a;color:#fff;padding:12px 16px;border-radius:18px;margin-bottom:14px}
+.qNav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.qNum{width:38px;height:38px;border-radius:10px;border:1px solid var(--bd);background:#fff;color:var(--tx);font-weight:700;font-size:13px;padding:0;margin:0}
+.qNum.cur{background:var(--pr);color:#fff;border-color:var(--pr)}
+.qNum.done{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.vibeBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 50%,#fef3c7 100%);border:2px solid #fb923c;border-radius:20px;padding:12px 16px;margin:6px 0 16px;box-shadow:0 4px 14px rgba(249,115,22,.12)}
+.vibeChar{display:flex;align-items:center;gap:10px}
+.vibeAvatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;border:2px solid #1e293b;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.vibeBanner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(135deg,#1e1b4b 0%,#9a3412 55%,#ea580c 100%);color:#fff;border-radius:22px;padding:18px 22px;margin:8px 0 18px;box-shadow:0 10px 24px rgba(154,52,18,.18)}
+.vibeBannerBadge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:999px;margin-bottom:6px}
+.vibeBannerTag{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:800;letter-spacing:.5px;padding:10px 14px;border-radius:16px;border:2px solid rgba(255,255,255,.45);background:rgba(15,23,42,.35);white-space:nowrap}
+.vibeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:600px){.vibeGrid{grid-template-columns:1fr}}
+.vibeCard{background:#fff;border:2px solid var(--bd);color:var(--tx);border-radius:18px;padding:14px 16px;text-align:left;display:block;width:100%;margin-top:0;cursor:pointer;box-shadow:none}
+.vibeCard.active{border-color:#ea580c;background:#fff7ed}
+.vibeCard b{display:block;font-size:14px;margin-bottom:2px}
+.vibeCard span{display:block;font-size:12px;color:var(--mu);font-weight:400}
+@keyframes waveHand{0%,100%{transform:rotate(0deg)}25%{transform:rotate(18deg)}75%{transform:rotate(-14deg)}}
+.wavePopup{position:fixed;right:20px;bottom:84px;z-index:20;display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #f97316;border-radius:20px;padding:10px 16px;box-shadow:0 10px 25px rgba(15,23,42,.18)}
+.waveHand{display:inline-block;font-size:26px;transform-origin:70% 70%;animation:waveHand .7s ease-in-out infinite}
+.legalBox{font-size:13px;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-top:18px}
+.legalBox h3{margin:0 0 8px;font-size:15px;color:var(--tx)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:90%}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<input type="file" id="annPdf" accept=".pdf,application/pdf" style="display:none" onchange="A.pdfload(this)">
+<div id="app"></div>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ============ 1) COLLE ICI TA CONFIG FIREBASE ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDJEyosi8wbVY9RiB41HzKVNjdaCV4yszE",
+  authDomain: "pass-clap.firebaseapp.com",
+  projectId: "pass-clap",
+  storageBucket: "pass-clap.firebasestorage.app",
+  messagingSenderId: "526155416342",
+  appId: "1:526155416342:web:1c1ca6799cdd0cc2568637"
+};
+/* ======================================================== */
+
+let auth = null;
+let db = null;
+let firebaseReady = false;
+
+try {
+  const hasRealConfig = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "COLLE_ICI";
+  if (hasRealConfig) {
+    const fbApp = initializeApp(firebaseConfig);
+    auth = getAuth(fbApp);
+    db = getFirestore(fbApp);
+    firebaseReady = true;
+  }
+} catch (e) {
+  console.warn("Firebase init skipped:", e);
+}
+
+const SAMPLE = [
+  {question:"À propos de la glycolyse :",choices:{A:"Elle a lieu dans la matrice mitochondriale.",B:"Elle est cytosolique.",C:"Son bilan net est de 2 ATP par glucose.",D:"Elle nécessite obligatoirement de l'O2.",E:"La PFK-1 est une enzyme clé de sa régulation."},correct:["B","C","E"],explanation:"A faux : cytosolique. D faux : la glycolyse fonctionne en anaérobiose."},
+  {question:"Concernant l'enzymologie michaelienne :",choices:{A:"Km = [S] pour Vmax/2.",B:"Un Km élevé signifie une forte affinité.",C:"Un inhibiteur compétitif augmente le Km apparent.",D:"Vmax est indépendante de [E].",E:"Un inhibiteur non compétitif diminue la Vmax."},correct:["A","C","E"],explanation:"B faux : Km élevé = faible affinité. D faux : Vmax = kcat x [E]."}
+];
+
+const S = {
+  uid:null, pseudo:localStorage.getItem('pc_pseudo')||'', joinCode:'', code:'', isHost:false, room:null, players:[],
+  view:'landing', sel:[], submitted:false, lastIdx:null, offset:0, unsubs:[], advancing:null, onlyErr:false,
+  soloMode:false, soloAnswers:{}, soloIdx:0, soloStartedAt:0, soloTotalSec:5400, soloFinished:false,
+  flags:{}, ltStart:null, ltRestored:false, ltDirty:false, ltSaved:0, bookKey:'', liveTabletMode:false, liveTabletAnswers:{}, liveTabletIdx:0, liveTabletDone:false,
+  lastLivePraise:'', lastLiveGood:false,
+  examDate:localStorage.getItem('pc_exam_date')||'',
+  trapsChecked:[false,false,false],
+  vibeName:localStorage.getItem('pc_vibe_name')||'Naruto',
+  vibeImg:localStorage.getItem('pc_vibe_img')||'',
+  vibeTheme:localStorage.getItem('pc_vibe_theme')||'naruto',
+  geminiKey:localStorage.getItem('pc_gemini_key')||'', fileName:'', fileBase64:'', fileMime:'', extracting:false, statusMsg:'',
+  setup:{title:'Séance de révision', duration:60, mode:'live', grading:'pass', tabletMinutes:90, json:''},
+  lib:[], libQ:null, libErr:false, pick:{theme:'', id:'', from:1, to:999}
+};
+
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => Date.now() + S.offset;
+const isLT=()=>!!(S.room&&S.room.mode==='tablet');
+/* ---- Concours : compte à rebours ---- */
+function vConcours(){
+  const today=new Date(new Date().toDateString()), target=new Date('2026-12-14T00:00:00');
+  const d=Math.round((target-today)/864e5);
+  if(d<0) return '';
+  return `<div class="cdBox">${d===0?'<b>🔥 C\'est aujourd\'hui. Respire, tu es prêt(e).</b>':`⏳ Concours dans <b>${d} jour${d>1?'s':''}</b> · lundi 14 décembre · Villepinte, Hall 8.2 · arrive à 7h15`}</div>`;
+}
+/* ---- Carnet d'erreurs (reste sur cet appareil) ---- */
+const bookGet=()=>{try{return JSON.parse(localStorage.getItem('pc_book')||'[]')}catch(_){return []}};
+const bookSet=a=>{try{localStorage.setItem('pc_book',JSON.stringify(a.slice(-300)))}catch(_){}};
+const bookKey=q=>String(q.question).replace(/\s+/g,' ').slice(0,140)+'|'+Object.values(q.choices).join('').length;
+function bookSync(det,grading,tag){
+  if(!det.length||det.every(d=>!d.sel.length)) return;
+  const key=tag+':'+S.code+':'+det.length+':'+det.map(d=>d.d).join('');
+  if(S.bookKey===key) return; S.bookKey=key;
+  const b=bookGet();
+  det.forEach(d=>{
+    if((d.q.figs&&d.q.figs.length)||(d.q.enonce&&d.q.enonce.length)||(d.q.images&&d.q.images.length)) return;
+    const k=bookKey(d.q), i=b.findIndex(x=>x.k===k);
+    if(d.d>0){ const it={k,gr:grading,t:Date.now(),n:(i>=0?(b[i].n||1)+1:1),q:{question:d.q.question,choices:d.q.choices,correct:d.q.correct,explanation:d.q.explanation||''}}; if(i>=0) b[i]=it; else b.push(it); }
+    else if(i>=0) b.splice(i,1);
+  });
+  bookSet(b);
+}
+function vBookBar(){
+  const b=bookGet(); if(!b.length) return '';
+  const a=b.filter(x=>x.gr==='anat').length, p=b.length-a;
+  return `<div class="card center"><b>📒 Mon carnet d'erreurs</b><p class="muted" style="margin:4px 0 8px">Tes erreurs de toutes les séances s'y rangent toutes seules. Une question réussie en sort.</p><div class="row">${a?`<button type="button" class="grn" onclick="A.book('anat')">🦴 Anatomie (${a})</button>`:''}${p?`<button type="button" class="grn" onclick="A.book('pass')">📚 Autres matières (${p})</button>`:''}</div></div>`;
+}
+function startBook(gr){
+  const items=bookGet().filter(x=>x.gr===gr).sort((a,b)=>(b.n||1)-(a.n||1)).slice(0,40);
+  if(!items.length) return toast('Ton carnet est vide pour le moment.');
+  const qs=items.map(x=>x.q), mins=Math.max(5,Math.ceil(qs.length*1.5));
+  S.room={code:'',title:'Mon carnet d\'erreurs · '+(gr==='anat'?'Anatomie':'Autres matières'),questions:qs,grading:gr,tabletMinutes:mins,mode:'book',status:'finished',hostUid:S.uid};
+  S.code=''; S.players=[]; S.isHost=false;
+  S.soloQuestions=qs; S.soloMode=true; S.soloAnswers={}; S.soloIdx=0; S.soloTotalSec=mins*60; S.soloStartedAt=Date.now(); S.soloFinished=false; S.flags={};
+  S.view='solo_tablet'; render();
+}
+const paceTxt=(rem,total,answered)=>{const left=total-answered; return left<=0?'✅ tout est répondu : relis tes 🚩':'⏱ '+Math.round(rem/left)+' s par QCM restant';};
+const roomRef = c => doc(db,'rooms',c);
+const meRef = () => doc(db,'rooms',S.code,'players',S.uid);
+function n20(p,t){return t?(Math.round(p/t*200)/10).toFixed(1).replace('.',','):'0,0';}
+function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3800);}
+function setStatus(m){S.statusMsg=m;const el=document.getElementById('extractStatus');if(el)el.textContent=m;}
+function fmtClock(sec){const s=Math.max(0,Math.floor(sec));const h=Math.floor(s/3600);const m=Math.floor((s%3600)/60);const r=s%60;return h>0?`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`:`${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;}
+function daysLeftText(){
+  if(!S.examDate) return 'Date concours non définie';
+  const target=new Date(S.examDate+'T00:00:00');
+  if(Number.isNaN(target.getTime())) return 'Date concours non définie';
+  const today=new Date(); today.setHours(0,0,0,0);
+  const diff=Math.ceil((target-today)/(1000*60*60*24));
+  if(diff>1) return `J-${diff} avant le concours`;
+  if(diff===1) return 'J-1 demain !';
+  if(diff===0) return 'Jour J !';
+  return 'Session passée';
+}
+function reflexLine(d){
+  if(!d || d.d===0) return '';
+  const missed=Object.keys(d.q.choices).sort().filter(l=>d.q.correct.includes(l)&&!d.sel.includes(l));
+  const wrong=Object.keys(d.q.choices).sort().filter(l=>!d.q.correct.includes(l)&&d.sel.includes(l));
+  const parts=[];
+  if(wrong.length) parts.push(`item(s) coché(s) à tort : ${wrong.join(', ')}`);
+  if(missed.length) parts.push(`item(s) vrai(s) oublié(s) : ${missed.join(', ')}`);
+  const detail=parts.length?` (${parts.join(' · ')})`:'';
+  return `Réflexe anti-erreur${detail} : relis le mot-clé de l'énoncé et vérifie la règle du cours avant de valider.`;
+}
+function praiseForQcm(d){
+  if(d===0){const list=['Excellent !','Formidable, zéro faute !','Félicitations, maîtrise parfaite !','Superbe réflexe concours !'];return list[Math.floor(Math.random()*list.length)];}
+  if(d===1){const list=['Pas loin ! Une petite discordance, tu y es presque.','Bien tenté, un seul item à ajuster.','Bon réflexe global, vigilance sur un item.'];return list[Math.floor(Math.random()*list.length)];}
+  return 'Accroche-toi, chaque QCM raté maintenant est un point gagné le jour J !';
+}
+function coachBanner(pseudo, scoreRatio, errCount){
+  const name=(pseudo||'Champion(ne)').trim();
+  if(scoreRatio>=0.8){
+    return `${name}, formidable niveau sur cette séance ! Garde cette rigueur : tu as toutes les cartes pour décrocher ta place dans le numerus.`;
+  }
+  if(errCount>0){
+    return `${name}, on voit que tu as encore des retards ou des pièges à verrouiller, et c'est normal : beaucoup de courage, vas-y, fonce ! Reprends tes ${errCount} QCM avec erreur, fais des fiches flash et enchaîne : rien n'est joué avant le concours !`;
+  }
+  return `${name}, tu n'as pas encore travaillé ou validé de réponses sur cette séance ! Beaucoup de courage, vas-y, fonce, fais ces QCM sérieusement : chaque jour compte avant le concours !`;
+}
+
+/* ---------- Horloge serveur (évite les décalages entre téléphones) ---------- */
+async function syncClock(){
+  if(!firebaseReady || !db || !S.uid) return;
+  try{
+    const r = doc(db,'clock',S.uid);
+    await setDoc(r,{t:serverTimestamp()});
+    const s = await getDoc(r);
+    const t = s.data()?.t;
+    if(t) S.offset = t.toMillis() - Date.now();
+  }catch(e){console.warn('clock',e)}
+}
+
+/* ---------- Extraction Gemini (PDF / Image / Texte -> JSON QCM) ---------- */
+async function extractWithGemini(){
+  const key = (S.geminiKey||'').trim();
+  if(!key) return toast('Colle ta clé API Gemini juste au-dessus');
+  if(!S.fileBase64 && !S.setup.json.trim()) return toast('Importe un PDF/TXT ou colle du texte');
+  if(S.extracting) return;
+
+  S.extracting = true;
+  setStatus('Extraction des QCM via Gemini en cours…');
+  render();
+
+  try{
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-3.8-flash', 'gemini-3.0-flash'];
+    const parts = [];
+    if(S.fileBase64){
+      parts.push({ inlineData:{ mimeType:S.fileMime||'application/pdf', data:S.fileBase64 } });
+      parts.push({ text:'Extrais tous les QCM de ce document (énoncé, propositions A à E, réponses exactes et explication) au format JSON strict.' });
+    } else {
+      parts.push({ text:'Transforme ce texte de QCM et correction au format JSON strict :\n\n'+S.setup.json });
+    }
+
+    const body = {
+      systemInstruction:{
+        parts:[{text:'Tu extrais des QCM de santé (items A-E, réponses multiples possibles, explications) et tu retournes UNIQUEMENT un tableau JSON d\'objets : [{"question":"...","choices":{"A":"...","B":"...","C":"...","D":"...","E":"..."},"correct":["B","C"],"explanation":"..."}]'}]
+      },
+      contents:[{role:'user',parts}],
+      generationConfig:{ responseMimeType:'application/json' }
+    };
+
+    let data = null;
+    let lastError = null;
+
+    for (const modelName of models) {
+      setStatus('Extraction via '+modelName+' en cours…');
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/'+modelName+':generateContent?key='+encodeURIComponent(key);
+      const res = await fetch(url,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body)
+      });
+
+      if (res.ok) {
+        data = await res.json();
+        break;
+      }
+
+      let errDetail = '';
+      try { const j = await res.json(); errDetail = j?.error?.message || ''; } catch(_) {}
+      lastError = new Error('Erreur API ('+res.status+')'+(errDetail?' : '+errDetail:''));
+      if (res.status !== 404) {
+        throw lastError;
+      }
+    }
+
+    if (!data) {
+      throw lastError || new Error('Aucun modèle Gemini disponible pour cette clé API');
+    }
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleaned = rawText.replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```$/i,'').trim();
+    const parsed = JSON.parse(cleaned);
+    const normalized = (Array.isArray(parsed)?parsed:parsed.questions||[]).map(normalize);
+    if(!normalized.length) throw new Error('Aucune question détectée dans la réponse');
+
+    S.setup.json = JSON.stringify(normalized, null, 2);
+    setStatus(normalized.length+' QCM extraits avec succès !');
+    toast(normalized.length+' QCM prêts dans la zone JSON');
+  }catch(e){
+    console.error(e);
+    setStatus(e.message||'Erreur lors de l\'extraction');
+    toast(e.message||'Erreur lors de l\'extraction');
+  }finally{
+    S.extracting = false;
+    render();
+  }
+}
+
+function handleFileSelect(input){
+  const file = input?.files?.[0];
+  if(!file) return;
+  S.fileName = file.name;
+  S.fileMime = file.type || 'application/pdf';
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const res = String(ev.target?.result||'');
+    S.fileBase64 = res.includes(',') ? res.split(',')[1] : '';
+    setStatus('Fichier prêt : '+file.name);
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------- Questions ---------- */
+function normalize(q,i){
+  if(!q || !q.question) throw new Error('Question '+(i+1)+' : énoncé manquant');
+  const L='ABCDE', o={};
+  if(Array.isArray(q.choices)) q.choices.forEach((t,k)=>{ if(k<5) o[L[k]]=String(t ?? ''); });
+  else if(q.choices && typeof q.choices==='object') Object.keys(q.choices).forEach(k=>{ const K=String(k).toUpperCase(); if(L.includes(K)) o[K]=String(q.choices[k] ?? ''); });
+  if(Object.keys(o).length<2) throw new Error('Question '+(i+1)+' : il faut au moins 2 propositions');
+  const rawCorrect = Array.isArray(q.correct) ? q.correct : (Array.isArray(q.correctAnswers) ? q.correctAnswers : []);
+  const correct=[...new Set(rawCorrect.map(x=>String(x).trim().toUpperCase()).filter(x=>o[x]!==undefined))];
+  const images=Array.isArray(q.images)?q.images.map(String):(q.image?[String(q.image)]:[]);
+  const fg=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&+x.p>0&&Array.isArray(x.b)&&x.b.length===4).map(x=>({p:+x.p,b:x.b.map(Number)})):[];
+  const enonce=Array.isArray(q.enonce)?(q.enonce.length&&typeof q.enonce[0]==='object'?fg(q.enonce):q.enonce.map(String)):[];
+  return {question:String(q.question), choices:o, correct, explanation:String(q.explanation||''), images, figs:fg(q.figs), enonce};
+}
+function parseQuestions(text){
+  let d; try{ d=JSON.parse(text);}catch(e){ throw new Error('JSON invalide : '+e.message); }
+  if(d && !Array.isArray(d) && Array.isArray(d.questions)) d=d.questions;
+  if(!Array.isArray(d)||!d.length) throw new Error('Aucune question trouvée');
+  return d.map(normalize);
+}
+
+function score(sel,cor,letters,grading='pass'){
+  let d=0; letters.forEach(l=>{ if(sel.includes(l)!==cor.includes(l)) d++; });
+  if(grading==='anat'){
+    const pts = d===0 ? 1 : 0;
+    return {d, pts, allOrNothing:true};
+  }
+  return {d, pts: d===0?1:d===1?0.5:d===2?0.2:0, allOrNothing:false};
+}
+
+/* ---------- Actions ---------- */
+function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+
+async function createRoom(){
+  if(!S.pseudo.trim()) return toast('Entre ton prénom');
+  let questions; try{ questions=parseQuestions(S.setup.json);}catch(e){return toast(e.message);}
+  const duration=Math.max(10,Math.min(600,Number(S.setup.duration)||60));
+  const mode=S.setup.mode==='tablet'?'tablet':'live';
+  const grading=S.setup.grading==='anat'?'anat':'pass';
+  const tabletMinutes=Math.max(5,Math.min(240,Number(S.setup.tabletMinutes)||90));
+  if(!firebaseReady || !db || !S.uid) return toast('Configure d\'abord Firebase dans le code (apiKey, projectId...)');
+  const need=new Map();
+  questions.forEach(q=>[...(q.figs||[]),...((q.enonce||[]).filter(x=>x&&typeof x==='object'))].forEach(f=>need.set(pfKey(f),f)));
+  if(need.size&&!PF.doc) return toast("Charge d'abord ton PDF des annales (bouton 📄 en haut) : tes amis verront les figures depuis ta salle");
+  try{
+    let code=genCode();
+    while((await getDoc(roomRef(code))).exists()) code=genCode();
+    await setDoc(roomRef(code),{code,title:S.setup.title||'Session QCM',hostUid:S.uid,status:'lobby',mode,grading,tabletMinutes,duration,questions,idx:0,startAt:null,createdAt:Date.now()});
+    await setDoc(doc(db,'rooms',code,'players',S.uid),{pseudo:S.pseudo.trim(),joinedAt:Date.now(),answers:{}});
+    if(need.size){
+      toast('Préparation des figures… (quelques secondes)');
+      let n=0,fail=0;
+      for(const [k,f] of need){
+        try{
+          await pfEnsure(f); const d=PF.cache[k];
+          if(!d||d==='err'){fail++;continue;}
+          await setDoc(doc(db,'rooms',code,'figs','f'+(n++)),{k,d});
+        }catch(e){fail++;console.error(e);}
+      }
+      if(fail) toast(fail+" figure(s) n'ont pas pu être envoyées : vérifie les règles Firestore");
+    }
+    subscribe(code);
+  }catch(e){console.error(e);toast('Création impossible : vérifie la config Firebase et les règles Firestore');}
+}
+
+async function joinRoom(code){
+  code=(code||'').trim().toUpperCase();
+  if(!S.pseudo.trim()) return toast('Entre ton prénom');
+  if(code.length<4) return toast('Entre le code de la session');
+  if(!firebaseReady || !db || !S.uid) return toast('Configure d\'abord Firebase dans le code (apiKey, projectId...)');
+  try{
+    const s=await getDoc(roomRef(code));
+    if(!s.exists()) return toast('Aucune session avec le code '+code);
+    const pr=doc(db,'rooms',code,'players',S.uid);
+    const p=await getDoc(pr);
+    if(!p.exists()) await setDoc(pr,{pseudo:S.pseudo.trim(),joinedAt:Date.now(),answers:{}});
+    else await updateDoc(pr,{pseudo:S.pseudo.trim()});
+    subscribe(code);
+  }catch(e){console.error(e);toast('Connexion impossible');}
+}
+
+function startSoloReplay(){
+  if(!S.room||!S.room.questions?.length) return;
+  const mins=Math.max(5,Math.min(240,Number(S.room.tabletMinutes)||90));
+  S.soloQuestions=null; S.flags={};
+  S.soloMode=true;
+  S.soloAnswers={};
+  S.soloIdx=0;
+  S.soloTotalSec=mins*60;
+  S.soloStartedAt=Date.now();
+  S.soloFinished=false;
+  S.view='solo_tablet';
+  toast(`Épreuve tablette démarrée : ${mins} min au chronomètre !`);
+  render();
+}
+
+function startSoloErrorsReplay(){
+  if(!S.room||!S.room.questions?.length) return;
+  const qs=(S.soloFinished&&S.soloQuestions)?S.soloQuestions:S.room.questions, grading=S.room.grading||'pass';
+  const me=S.players.find(p=>p.uid===S.uid);
+  const failed=qs.filter((q,i)=>{
+    const sel=(S.soloFinished ? S.soloAnswers[i] : me?.answers?.[i]) || [];
+    const sc=score(sel,q.correct,Object.keys(q.choices).sort(),grading);
+    return sc.d>0;
+  });
+  if(!failed.length) return toast('Aucune erreur à refaire, bravo !');
+  const mins=Math.max(5,Math.min(120,Math.ceil(failed.length*1.5)));
+  S.soloQuestions=failed; S.flags={};
+  S.soloMode=true;
+  S.soloAnswers={};
+  S.soloIdx=0;
+  S.soloTotalSec=mins*60;
+  S.soloStartedAt=Date.now();
+  S.soloFinished=false;
+  S.view='solo_tablet';
+  toast(`Mode rattrapage : ${failed.length} QCM raté(s) à refaire (${mins} min) !`);
+  render();
+}
+
+function finishSoloReplay(){
+  if(!S.soloMode||S.soloFinished) return;
+  S.soloFinished=true;
+  S.soloMode=false;
+  S.view='solo_results';
+  if(!S.soloQuestions && firebaseReady && db && S.code && S.uid){
+    const qs=S.room?.questions||[], grading=S.room?.grading||'pass';
+    let pts=0, perfect=0;
+    qs.forEach((q,i)=>{
+      const sel=S.soloAnswers[i]||[];
+      const sc=score(sel,q.correct,Object.keys(q.choices).sort(),grading);
+      pts+=sc.pts; if(sc.d===0) perfect++;
+    });
+    updateDoc(meRef(),{
+      tabletDone:true,
+      tabletPts:Number(pts.toFixed(2)),
+      tabletPerfect:perfect,
+      tabletTotal:qs.length,
+      tabletFinishedAt:Date.now()
+    }).catch(e=>console.warn('save tablet score',e));
+  }
+  render();
+}
+
+function subscribe(code){
+  if(!firebaseReady || !db) return;
+  unsub(); S.code=code; S.lastIdx=null; S.room=null; S.players=[]; S.soloMode=false; S.soloFinished=false; S.soloQuestions=null; S.ltStart=null; S.ltRestored=false; S.liveTabletMode=false; S.liveTabletDone=false; S.lastLivePraise=''; S.lastLiveGood=false;
+  localStorage.setItem('pc_code',code);
+  S.unsubs.push(onSnapshot(roomRef(code), snap=>{
+    if(!snap.exists()){ toast("Cette session n'existe plus"); return leave(); }
+    S.room=snap.data(); S.isHost=S.room.hostUid===S.uid;
+    /* mode tablette : le mode vient de la salle, donc identique pour TOUT le monde */
+    if(isLT() && S.room.status==='active' && S.ltStart!==S.room.startAt){ S.ltStart=S.room.startAt; S.liveTabletDone=false; S.liveTabletAnswers={}; S.liveTabletIdx=0; S.ltRestored=false; S.ltDirty=false; S.ltTimeUpRendered=false; S.flags={}; syncMine(); }
+    if(isLT() && S.room.status==='finished' && !S.liveTabletDone && Object.keys(S.liveTabletAnswers||{}).length) submitLiveTablet(true);
+    if(S.room.idx!==S.lastIdx){ S.lastIdx=S.room.idx; S.sel=[]; S.submitted=false; S.lastLivePraise=''; S.lastLiveGood=false; syncMine(); }
+    render();
+  }, e=>console.error(e)));
+  S.unsubs.push(onSnapshot(collection(db,'rooms',code,'figs'), snap=>{
+    let ch=false; snap.docs.forEach(x=>{const v=x.data(); if(v&&v.k&&v.d&&PF.cache[v.k]!==v.d){PF.cache[v.k]=v.d;ch=true;}});
+    if(ch){clearTimeout(PF.t);PF.t=setTimeout(render,80);}
+  }, e=>console.error(e)));
+  S.unsubs.push(onSnapshot(collection(db,'rooms',code,'players'), snap=>{
+    S.players=snap.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
+    syncMine(); render();
+  }, e=>console.error(e)));
+}
+function unsub(){ S.unsubs.forEach(f=>{try{f()}catch(_){}}); S.unsubs=[]; }
+function leave(){
+  unsub(); S.room=null; S.players=[]; S.code=''; S.view='landing'; S.isHost=false;
+  S.soloMode=false; S.soloFinished=false; S.soloAnswers={}; S.aiDebrief=''; S.lastLivePraise='';
+  localStorage.removeItem('pc_code');
+  history.replaceState({},'',location.pathname);
+  render();
+}
+function syncMine(){
+  if(!S.room||S.room.status!=='active') return;
+  if(isLT()){
+    const me=S.players.find(p=>p.uid===S.uid);
+    if(me?.liveTabletDone){ S.liveTabletDone=true; S.view='results'; }
+    else if(me?.liveTabletAnswers && !S.ltRestored){ S.liveTabletAnswers={...me.liveTabletAnswers,...(S.liveTabletAnswers||{})}; S.ltRestored=true; }
+    return;
+  }
+  const me=S.players.find(p=>p.uid===S.uid);
+  const a=me?.answers?.[S.room.idx];
+  if(a!==undefined){ S.submitted=true; S.sel=a; }
+}
+
+async function startQuiz(forceTabletLive=false,minutes){
+  if(!S.isHost || !firebaseReady || !db) return;
+  const useTabletLive = Boolean(forceTabletLive);
+  S.liveTabletMode = useTabletLive;
+  S.liveTabletDone=false; S.liveTabletAnswers={}; S.liveTabletIdx=0; S.flags={}; S.ltRestored=false;
+  await syncClock();
+  await updateDoc(roomRef(S.code),{
+    status:'active',
+    mode:useTabletLive?'tablet':'live',
+    ...(useTabletLive?{tabletMinutes:Math.max(5,Math.min(240,Number(minutes)||Number(S.room?.tabletMinutes)||90))}:{duration:Math.max(10,Math.min(600,Number(minutes)||Number(S.room?.duration)||30))}),
+    idx:0,
+    startAt:now()
+  });
+}
+
+function toggleLiveTablet(l){
+  if(S.liveTabletDone) return;
+  const idx=S.liveTabletIdx||0;
+  const cur=(S.liveTabletAnswers&&S.liveTabletAnswers[idx])||[];
+  const next=cur.includes(l)?cur.filter(x=>x!==l):[...cur,l].sort();
+  S.liveTabletAnswers={...(S.liveTabletAnswers||{}),[idx]:next};
+  S.ltDirty=true;
+  render();
+}
+
+async function submitLiveTablet(forceFinish=false){
+  if(!S.room || !firebaseReady || !db || !S.uid) return;
+  const qs=S.room.questions||[];
+  const answersMap={};
+  qs.forEach((q,i)=>{ answersMap[i]=(S.liveTabletAnswers&&S.liveTabletAnswers[i])||[]; });
+  if(forceFinish || !S.liveTabletDone){
+    S.liveTabletDone=true;
+    S.view='results';
+    render();
+    try{
+      await updateDoc(meRef(),{
+        answers:answersMap,
+        liveTabletAnswers:answersMap,
+        liveTabletDone:true,
+        liveTabletFinishedAt:Date.now()
+      });
+    }catch(e){console.warn('submitLiveTablet',e);}
+  }
+}
+function toggle(l){
+  if(S.soloMode){
+    const cur=S.soloAnswers[S.soloIdx]||[];
+    const next=cur.includes(l)?cur.filter(x=>x!==l):[...cur,l].sort();
+    S.soloAnswers={...S.soloAnswers,[S.soloIdx]:next};
+    const qs=S.soloQuestions||S.room?.questions||[];
+    const q=qs[S.soloIdx];
+    if(q){
+      const sc=score(next,q.correct,Object.keys(q.choices).sort(),S.room?.grading||'pass');
+      S.lastLiveGood = sc.d===0;
+      S.lastLivePraise = sc.d===0 ? praiseForQcm(0) : '';
+    }
+    return render();
+  }
+  if(S.submitted) return;
+  S.sel=S.sel.includes(l)?S.sel.filter(x=>x!==l):[...S.sel,l].sort();
+  render();
+}
+async function submit(){
+  if(S.submitted||!S.room || !firebaseReady || !db || !S.uid) return;
+  S.submitted=true;
+  const idx=S.room.idx;
+  const q=S.room.questions[idx];
+  const sc=score(S.sel,q.correct,Object.keys(q.choices).sort(),S.room.grading||'pass');
+  S.lastLiveGood = sc.d===0;
+  S.lastLivePraise=praiseForQcm(sc.d);
+  toast(S.lastLivePraise);
+  render();
+  try{ await updateDoc(meRef(),{['answers.'+idx]:S.sel}); }
+  catch(e){ console.error(e); S.submitted=false; toast('Réponse non envoyée, réessaie'); render(); }
+}
+async function advance(idx){
+  if(S.advancing===idx || !firebaseReady || !db) return; S.advancing=idx;
+  try{
+    await runTransaction(db, async tx=>{
+      const snap=await tx.get(roomRef(S.code)); const d=snap.data();
+      if(!d||d.status!=='active'||d.idx!==idx) return;
+      const next=idx+1;
+      if(next>=d.questions.length) tx.update(roomRef(S.code),{status:'finished'});
+      else tx.update(roomRef(S.code),{idx:next,startAt:now()});
+    });
+  }catch(e){console.warn('advance',e);}
+}
+
+/* ---------- Chronos : mode live par question OU mode tablette global ---------- */
+setInterval(()=>{
+  if(S.soloMode && !S.soloFinished){
+    const rem=Math.max(0,S.soloTotalSec - Math.floor((Date.now()-S.soloStartedAt)/1000));
+    const el=document.getElementById('soloTimer');
+    if(el){ el.textContent=fmtClock(rem); el.classList.toggle('low',rem<300); }
+    if(rem<=0) finishSoloReplay();
+    return;
+  }
+  const r=S.room; if(!r||r.status!=='active'||!r.startAt) return;
+  if(isLT()){
+    if(S.ltDirty && !S.liveTabletDone && Date.now()-(S.ltSaved||0)>12000){ S.ltDirty=false; S.ltSaved=Date.now(); if(db&&S.code&&S.uid) updateDoc(meRef(),{liveTabletAnswers:S.liveTabletAnswers}).catch(()=>{S.ltDirty=true;}); }
+    const total=(Number(r.tabletMinutes)||90)*60;
+    const rem=Math.max(0,total - Math.floor((now()-r.startAt)/1000));
+    const t=document.getElementById('tabletTimer'); if(t){ t.textContent=fmtClock(rem); t.classList.toggle('low',rem<300); }
+    if(rem<=0 && !S.liveTabletDone){
+      submitLiveTablet(true);
+      if(S.isHost && firebaseReady && db) updateDoc(roomRef(S.code),{status:'finished'}).catch(()=>{});
+    } else if(rem<=0 && S.liveTabletDone && !S.ltTimeUpRendered){ S.ltTimeUpRendered=true; render(); }
+    return;
+  }
+  const el=(now()-r.startAt)/1000;
+  const left=Math.max(0,Math.ceil(r.duration-el));
+  const t=document.getElementById('timer'); if(t) t.textContent=left+' s';
+  const b=document.getElementById('bar'); if(b) b.style.width=Math.max(0,(1-el/r.duration)*100)+'%';
+  if(el>=r.duration && !S.submitted) submit();
+  const allAns=S.players.length>0&&S.players.every(p=>p.answers&&p.answers[r.idx]!==undefined);
+  if(el>=r.duration+2 || (allAns&&el>=3)) advance(r.idx);
+},250);
+
+/* ---------- Vues ---------- */
+const ICO_STETH='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>';
+const ICO_QR='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 15h2v2M15 19h2M19 19h2v2"/></svg>';
+const ICO_USERS='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c2 .8 3 2.7 3 5.6"/></svg>';
+const ICO_ARROW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+/* Figures lues dans TON PDF, sur ton appareil (rien n'est envoyé en ligne) */
+const PF={doc:null,cache:{},busy:{},t:null};
+const pfKey=f=>f.p+':'+f.b.join(',');
+async function pfRender(f){
+  const page=await PF.doc.getPage(f.p), sc=3, vp=page.getViewport({scale:sc}), [x0,y0,x1,y1]=f.b;
+  const w=Math.max(1,Math.round((x1-x0)*sc)), h=Math.max(1,Math.round((y1-y0)*sc));
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  await page.render({canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-x0*sc,-y0*sc]}).promise;
+  let out=c; if(w>1100){out=document.createElement('canvas');out.width=1100;out.height=Math.round(h*1100/w);out.getContext('2d').drawImage(c,0,0,out.width,out.height);}
+  return out.toDataURL('image/jpeg',0.85);
+}
+async function pfPaint(f){
+  const key=pfKey(f); if(PF.busy[key]) return; PF.busy[key]=1;
+  try{PF.cache[key]=await pfRender(f);}catch(e){console.error(e);PF.cache[key]='err';}
+  finally{delete PF.busy[key];}
+  clearTimeout(PF.t); PF.t=setTimeout(render,60);
+}
+async function pfEnsure(f){
+  const k=pfKey(f); if(PF.cache[k]&&PF.cache[k]!=='err') return;
+  try{PF.cache[k]=await pfRender(f);}catch(e){console.error(e);PF.cache[k]='err';}
+}
+const pfig=(f,alt)=>{
+  const k=pfKey(f), v=PF.cache[k];
+  if(v&&v!=='err') return `<img class="fig" src="${v}" alt="${alt}" onclick="window.open(this.src,'_blank')">`;
+  if(v==='err') return `<div class="figph">Figure indisponible (page ${f.p}). Vérifie que le PDF chargé correspond bien au zip des sujets.</div>`;
+  if(PF.doc){pfPaint(f);return `<div class="figph">Chargement de la figure…</div>`;}
+  if(S.room&&!S.isHost) return `<div class="figph">Figure en cours de chargement… (si elle n'apparaît pas : page ${f.p} du PDF des annales)</div>`;
+  return `<div class="figph">📄 Figure à voir dans le PDF des annales, page ${f.p}.<br><button class="ghost" onclick="A.pdfpick()">Charger mon PDF pour l'afficher ici</button></div>`;
+};
+const figs=q=>(q.images||[]).map(u=>`<img class="fig" src="${esc(u)}" alt="Figure" onclick="window.open(this.src,'_blank')">`).join('')+(q.figs||[]).map(f=>pfig(f,'Figure')).join('')+((q.enonce&&q.enonce.length)?`<details class="enonce"><summary>Voir l'énoncé original du PDF (formules, schémas)</summary>${q.enonce.map(u=>typeof u==='object'?pfig(u,'Énoncé original'):`<img class="fig" src="${esc(u)}" alt="Énoncé original" onclick="window.open(this.src,'_blank')">`).join('')}</details>`:'');
+const VIBE_THEMES={
+  naruto:{title:'NARUTO · VOIE DU NINJA',pill:'🍥 NARUTO · VOIE DU NINJA',quote:"N'abandonne jamais, même quand le chronomètre accélère !",tag:'NARUTO | PASS',bg:'linear-gradient(135deg,#1e1b4b 0%,#9a3412 55%,#ea580c 100%)',accent:'#ea580c',softBg:'#fff7ed'},
+  anime:{title:'Esprit Anime & Forêt',pill:'🌿 Esprit Anime & Forêt',quote:'Calme, concentration et précision chirurgicale.',tag:'ANIME | FOCUS',bg:'linear-gradient(135deg,#064e3b 0%,#047857 55%,#10b981 100%)',accent:'#059669',softBg:'#ecfdf5'},
+  cosmos:{title:'Nuit Étoilée · Révision',pill:'🌌 Nuit Étoilée · Révision',quote:'Cap sur le numerus, QCM après QCM.',tag:'COSMOS | PASS',bg:'linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#4f46e5 100%)',accent:'#4f46e5',softBg:'#eef2ff'},
+  classic:{title:'Blanc Médical · Classique',pill:'🩺 Blanc Médical · Classique',quote:'Sobriété et clarté pour tes annales.',tag:'CLINIQUE | PASS',bg:'linear-gradient(135deg,#1e293b 0%,#334155 100%)',accent:'#0f172a',softBg:'#f8fafc'}
+};
+function vGoalStrip(){
+  return `<div class="goalStrip"><div><b>🎯 ${esc(daysLeftText())}</b></div><div class="goalInputs"><label style="margin:0;font-size:12px">Date du concours</label><input type="date" value="${esc(S.examDate)}" onchange="A.examDate(this.value)"></div></div>`;
+}
+function vTrapChecklist(){
+  const items=[
+    'Mots absolus (toujours, jamais, uniquement, exclusivement) vérifiés deux fois.',
+    'Sens, localisation et côté (gauche/droit, antérieur/postérieur, fléchisseur/extenseur) contrôlés.',
+    'Unités, ordres de grandeur et pièges d\'énoncé relus avant validation.'
+  ];
+  return `<div class="trapCard"><b style="font-size:14px">🛡️ Réflexe « Pièges classiques » avant de lancer</b>${items.map((txt,i)=>`<label class="trapItem"><input type="checkbox" ${S.trapsChecked[i]?'checked':''} onchange="A.trap(${i},this.checked)"><span>${esc(txt)}</span></label>`).join('')}</div>`;
+}
+function vVibeBar(){
+  const cur=VIBE_THEMES[S.vibeTheme]||VIBE_THEMES.naruto;
+  const customTitle=S.vibeName && S.vibeName.trim() && S.vibeName.trim()!=='Naruto' ? esc(S.vibeName.trim()) : cur.title;
+  const tagTxt=S.vibeName && S.vibeName.trim() && S.vibeName.trim()!=='Naruto' ? `${esc(S.vibeName.trim().toUpperCase())} | PASS` : cur.tag;
+  const bannerStyle=`background:${cur.bg}`;
+  return `${vGoalStrip()}<div class="vibeBanner" style="${bannerStyle}"><div><div class="vibeBannerBadge">${esc(cur.pill)}</div><div style="font-size:18px;font-weight:800">${esc(cur.quote)}</div><div style="font-size:12px;opacity:.85;margin-top:4px">Ambiance : ${customTitle} · Signe de la main quand tu as bon</div></div>${S.vibeImg?`<img src="${esc(S.vibeImg)}" alt="" style="width:72px;height:72px;border-radius:18px;object-fit:cover;border:2px solid rgba(255,255,255,.5)">`:`<div class="vibeBannerTag">${tagTxt}</div>`}</div>`;
+}
+function vVibePicker(){
+  const cards=Object.entries(VIBE_THEMES).map(([k,t])=>{
+    const active=S.vibeTheme===k;
+    return `<button type="button" class="vibeCard ${active?'active':''}" style="${active?`border-color:${t.accent};background:${t.softBg}`:''}" onclick="A.vibeTheme('${k}')"><b>${esc(t.pill)}</b><span>${esc(t.quote)}</span></button>`;
+  }).join('');
+  return `<div class="nameBox" style="max-width:680px;margin-bottom:24px"><label style="margin-bottom:6px">Ambiance visuelle (Naruto, Anime, Cosmos...)</label><div class="vibeGrid">${cards}</div><div class="drop" onclick="document.getElementById('vibeFile').click()">🖼️ Choisir ma propre image (elle reste sur cet appareil)${S.vibeImg?` <img src="${esc(S.vibeImg)}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-left:8px">`:''}</div><input id="vibeFile" type="file" accept="image/*" style="display:none" onchange="A.vibeFile(this)">${S.vibeImg?`<button type="button" class="ghost" onclick="A.vibeImg('')">Retirer mon image</button>`:''}</div>`;
+}
+function vWaveBadge(){
+  if(!S.lastLiveGood || !S.lastLivePraise) return '';
+  const cur=VIBE_THEMES[S.vibeTheme]||VIBE_THEMES.naruto;
+  const label=esc(S.vibeName||cur.title);
+  const mini=S.vibeImg
+    ? `<img src="${esc(S.vibeImg)}" alt="${label}" style="width:36px;height:36px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">`
+    : `<span style="font-size:24px">🥷</span>`;
+  return `<div class="wavePopup">${mini}<div><b style="color:${cur.accent};font-size:13px">${label}</b><div style="font-size:13px;font-weight:700">${esc(S.lastLivePraise)}</div></div><span class="waveHand" aria-hidden="true">👋</span></div>`;
+}
+function vHeader(){return `<header class="hd"><div class="logo">${ICO_STETH}</div><span class="brand">PASS'<span>Clap</span></span><span class="live">Monde · Révision & Tablette</span>${S.room&&!S.isHost?'':`<button class="pdfbtn" onclick="A.pdfpick()">${PF.doc?'📄 PDF annales chargé ✓':'📄 Charger le PDF des annales (figures)'}</button>`}</header>`;}
+
+function vLegal(){
+  return `<section class="legalBox"><h3>Conditions d'utilisation & Esprit de la plateforme</h3>
+<p class="muted" style="margin:0 0 8px">PASS'Clap est un outil d'entraînement collaboratif et individuel destiné aux étudiants en santé (PASS, LAS et filières sélectives). Chacun utilise l'application sous sa propre responsabilité, dans le respect des droits d'auteur de ses supports de cours ou annales personnelles.</p>
+<p class="muted" style="margin:0"><b>En différé & à ton rythme :</b> même si tu n'as pas pu suivre une séance en direct avec le groupe, entre le code de la session pour t'entraîner à ton tour, simuler l'épreuve sur tablette et obtenir ton bilan corrigé avec le détail de tes erreurs.</p></section>`;}
+function vLanding(){return `${vVibeBar()}${vConcours()}${vBookBar()}<div class="hero"><h1>Révise en groupe ou à ton rythme, en direct ou sur tablette</h1><p>Sans limite de participants, avec bilan personnalisé, barème anatomie « tout ou rien », simulateur tablette et correction détaillée de tes erreurs.</p></div>
+<div class="nameBox"><label>Ton prénom ou pseudo</label><input value="${esc(S.pseudo)}" oninput="A.pseudo(this.value)" placeholder="Ex : Camille, Yanis, Sarah…"></div>
+${vVibePicker()}${vTrapChecklist()}
+<div class="grid2"><div class="card big"><div class="ico ind">${ICO_QR}</div><h2>Créer une session</h2><p>Choisis un sujet, règle le chrono (Live ou Tablette) et génère le code d'invitation pour ton groupe.</p><div class="spacer"></div><button onclick="A.go('setup')">Configurer une session ${ICO_ARROW}</button></div>
+<div class="card big"><div class="ico grn">${ICO_USERS}</div><h2>Rejoindre une session</h2><p>Entre le code reçu de ton groupe pour participer en direct ou t'entraîner à ton rythme sur tablette.</p><input class="codein" maxlength="6" value="${esc(S.joinCode)}" oninput="A.jcode(this.value)" placeholder="CODE"><div class="spacer"></div><button class="grn" onclick="A.join()">Rejoindre la session ${ICO_ARROW}</button></div></div>${vLegal()}`;}
+function vSetup(){
+  const man=S.lib||[];
+  const ues=[...new Set(man.map(m=>m.ue||'Autres'))];
+  const sel=man.find(m=>m.id===S.pick.id);
+  const opts=ues.map(u=>`<optgroup label="${esc(u)}">`+man.filter(m=>m.ue===u).map(m=>`<option value="${m.id}" ${m.id===S.pick.id?'selected':''}>${esc(m.titre)} · ${m.n} QCM${m.figures?' · avec figures':''}</option>`).join('')+'</optgroup>').join('');
+  const warn=sel&&!sel.figures&&sel.sansFigure>0?`<p class="muted" style="color:var(--wa)">Environ ${sel.sansFigure} question(s) de ce sujet s'appuient sur une figure, un schéma ou une formule qui n'est pas affichée ici : garde le sujet PDF ouvert à côté.</p>`:'';
+  const nb=S.libQ?Math.max(0,Math.min(S.libQ.length,+S.pick.to||S.libQ.length)-Math.max(1,+S.pick.from||1)+1):0;
+  return `<div class="card"><h1>Nouvelle session</h1>
+<label>Charge ton paquet de sujets (fichier .zip ou .json)</label>
+<div class="drop" onclick="document.getElementById('subjInput').click()"><input id="subjInput" type="file" multiple accept=".zip,.json,application/zip,application/json" style="display:none" onchange="A.local(this)"><div>${man.length?'Paquet chargé : <b>'+man.length+' sujet'+(man.length>1?'s':'')+'</b> (clique pour en changer)':'Clique ici pour choisir ton paquet'}</div></div>
+${man.length?`<label>Choisis un sujet</label>
+<select onchange="A.pick(this.value)" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);background:#fff;font:inherit">
+<option value="">— Sélectionne un sujet —</option>${opts}</select>`:''}
+${sel&&sel.figures&&!PF.doc?`<p class="muted" style="color:var(--wa)">Ce sujet a des figures : charge ton PDF des annales (bouton 📄 en haut) pour qu'elles s'affichent.</p>`:''}
+${sel?`<div class="row" style="margin-top:8px"><div><label>De la question</label><input type="number" min="1" value="${esc(S.pick.from)}" onchange="A.range('from',this.value)"></div><div><label>À la question</label><input type="number" min="1" value="${esc(S.pick.to)}" onchange="A.range('to',this.value)"></div></div>
+<p class="muted">${nb} question(s) sélectionnée(s).</p>${warn}`:''}
+<label>Titre</label><input value="${esc(S.setup.title)}" oninput="A.st('title',this.value)">
+<label>Format d'épreuve</label>
+<div class="modeGrid">
+  <button type="button" class="modeOpt ${S.setup.mode==='live'?'active':''}" onclick="A.st('mode','live')"><b>⚡ Live par question</b><span>Chrono individuel par QCM (ex: 60s), défilement collectif.</span></button>
+  <button type="button" class="modeOpt ${S.setup.mode==='tablet'?'active':''}" onclick="A.st('mode','tablet')"><b>📱 Simulation Tablette</b><span>Chrono global continu (ex: 90 min / 50 min), navigation libre entre QCM.</span></button>
+</div>
+${S.setup.mode==='tablet'
+  ? `<label>Durées officielles du concours (un clic)</label><div class="chipRow"><button type="button" class="ghost" onclick="A.preset(60,'pass')">UE1 · 60 min</button><button type="button" class="ghost" onclick="A.preset(90,'pass')">UE2 · 90 min</button><button type="button" class="ghost" onclick="A.preset(45,'anat')">UE5 anatomie · 45 min</button><button type="button" class="ghost" onclick="A.preset(45,'pass')">Physique · 45 min</button><button type="button" class="ghost" onclick="A.preset(60,'pass')">Chimie · 60 min</button></div><label>Durée totale de l'épreuve tablette (minutes)</label><input type="number" min="5" max="240" value="${esc(S.setup.tabletMinutes)}" oninput="A.st('tabletMinutes',this.value)">`
+  : `<label>Durée par question (secondes)</label><input type="number" min="10" max="600" value="${esc(S.setup.duration)}" oninput="A.st('duration',this.value)">`
+}
+<label>Barème de correction</label>
+<div class="modeGrid">
+  <button type="button" class="modeOpt ${S.setup.grading==='pass'?'active':''}" onclick="A.st('grading','pass')"><b>📊 Barème progressif</b><span>0 faute = 1 · 1 faute = 0,5 · 2 fautes = 0,2</span></button>
+  <button type="button" class="modeOpt ${S.setup.grading==='anat'?'active':''}" onclick="A.st('grading','anat')"><b>🦴 Anatomie (Tout ou rien)</b><span>0 faute = 1 pt · Dès 1 erreur = 0 pt</span></button>
+</div>
+<button onclick="A.create()" ${S.setup.json?'':'disabled'}>Créer la salle et afficher le code</button>
+<button class="sec" onclick="A.go('landing')">Retour</button>
+<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Avancé : importer ton propre sujet (PDF, JSON)</summary>
+<label>Clé API Gemini</label><input type="password" value="${esc(S.geminiKey)}" oninput="A.gkey(this.value)" placeholder="Colle ta clé API Gemini ici">
+<label>Importer un PDF / image</label>
+<div class="drop" onclick="document.getElementById('pdfInput').click()">
+  <input id="pdfInput" type="file" accept=".pdf,.txt,image/*" style="display:none" onchange="A.file(this)">
+  <div>${S.fileName ? 'Fichier : <b>'+esc(S.fileName)+'</b>' : 'Clique ici pour choisir ton PDF'}</div>
+</div>
+<button class="ghost" onclick="A.extract()" ${S.extracting?'disabled':''}>${S.extracting?'Extraction en cours…':'Structurer automatiquement les QCM'}</button>
+<div id="extractStatus" class="status">${esc(S.statusMsg)}</div>
+<label>Questions + correction (JSON)</label>
+<textarea oninput="A.st('json',this.value)">${esc(S.setup.json)}</textarea></details></div>`;}
+
+function vLobby(){
+  const r=S.room, link=location.origin+location.pathname+'?room='+r.code;
+  const tabDone=S.players.filter(p=>p.tabletDone).sort((a,b)=>(b.tabletPts||0)-(a.tabletPts||0));
+  const hostBoard=(S.isHost && tabDone.length)?`<div class="card"><b>👑 Notes Tablette du groupe (${tabDone.length} copie${tabDone.length>1?'s':''} rendue${tabDone.length>1?'s':''} · visible uniquement par toi)</b>${tabDone.map((p,i)=>`<div class="rank ${p.uid===S.uid?'me':''}"><span>${i+1}. ${esc(p.pseudo)} (${p.tabletPerfect||0}/${p.tabletTotal||r.questions.length} sans faute)</span><span>${Number(p.tabletPts||0).toFixed(1)} / ${p.tabletTotal||r.questions.length} · <b>${n20(Number(p.tabletPts||0),p.tabletTotal||r.questions.length)}/20</b></span></div>`).join('')}</div>`:'';
+  return `${vTrapChecklist()}<div class="card center">
+<div class="muted">Salle en ligne · Mode ${r.mode==='tablet'?'Tablette ('+(r.tabletMinutes||90)+' min)':'Live ('+r.duration+'s/QCM)'}</div>
+<div class="code">${esc(r.code)}</div>
+<h1>${esc(r.title)}</h1>
+<p class="muted">${r.questions.length} QCM · ${r.grading==='anat'?'Barème Anatomie (tout ou rien)':'Barème progressif'}</p>
+<div style="display:flex;justify-content:center;margin:14px 0"><img class="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(link)}" alt="QR Code"></div>
+<button class="ghost" onclick="A.copy()">Copier le lien d'invitation</button>
+</div>
+<div class="card"><b>Participants connectés (${S.players.length})</b>
+<div style="margin-top:8px">${S.players.map(p=>`<span class="pill">${esc(p.pseudo)}${p.uid===S.uid?' (toi)':''}</span>`).join('')}</div>
+</div>
+${hostBoard}
+${S.isHost?`<div class="card"><b>⚡ Live : chaque question est chronométrée</b><p class="muted" style="margin:4px 0 0">Tout le monde est sur la même question. Quand le temps est dépassé, on passe à la suivante, ou plus tôt si tout le monde a répondu.</p><label>Secondes par question</label><input id="liveSec" type="number" min="10" max="600" value="${esc(r.duration||30)}"><button onclick="A.start(false)">▶ Lancer en Live</button></div>
+<div class="card"><b>📱 Tablette : un chrono global</b><p class="muted" style="margin:4px 0 0">Chacun avance à son rythme dans toutes les questions, comme le jour J.</p><label>Durée totale (minutes)</label><input id="ltMin" type="number" min="5" max="240" value="${esc(r.tabletMinutes||90)}"><button type="button" class="grn" onclick="A.start(true)">📱 Lancer en mode Tablette</button></div>`:`<div class="card center muted">En attente du lancement par l'hôte…</div>`}
+<button type="button" class="sec" onclick="A.soloStart()">📱 Faire cette épreuve seul sur tablette / en différé (sans classement)</button>
+<button type="button" class="ghost" onclick="A.leave()">Quitter la salle</button>`;
+}
+
+function vQuiz(){
+  const r=S.room;
+  if(isLT()){
+    const qs=r.questions||[];
+    const idx=Math.max(0,Math.min(qs.length-1,S.liveTabletIdx||0));
+    const q=qs[idx], letters=Object.keys(q.choices).sort();
+    const sel=(S.liveTabletAnswers&&S.liveTabletAnswers[idx])||[];
+    const total=(Number(r.tabletMinutes)||90)*60;
+    const rem=r.startAt?Math.max(0,total-Math.floor((now()-r.startAt)/1000)):total;
+    const doneCount=S.players.filter(p=>p.liveTabletDone).length;
+    const ansCount=qs.reduce((acc,_,i)=>acc+(((S.liveTabletAnswers&&S.liveTabletAnswers[i])||[]).length>0?1:0),0);
+    return `<div class="tabShell">
+<div class="tabBar"><div><b>📱 Tablette en Live · ${esc(r.title)}</b><div style="font-size:12px;opacity:.85">${ansCount}/${qs.length} QCM cochés · ${doneCount}/${S.players.length} copies rendues · ${paceTxt(rem,qs.length,ansCount)}</div></div><span id="tabletTimer" class="timer">${fmtClock(rem)}</span></div>
+<div class="qNav">${qs.map((_,i)=>`<button type="button" class="qNum ${i===idx?'cur':(((S.liveTabletAnswers&&S.liveTabletAnswers[i])||[]).length?'done':'')} ${S.flags[i]?'fl':''}" onclick="A.ltGo(${i})">${i+1}</button>`).join('')}</div>
+<div class="card"><div class="top"><span>QCM ${idx+1} / ${qs.length}</span><span class="muted">${r.grading==='anat'?'Anatomie : tout ou rien':'Barème progressif'}</span></div>
+<p class="q" style="white-space:pre-line">${esc(q.question)}</p>
+${figs(q)}
+${letters.map(l=>`<button class="choice ${sel.includes(l)?'on':''}" onclick="A.ltToggle('${l}')"><b>${l}</b><span>${esc(q.choices[l])}</span></button>`).join('')}
+<button type="button" class="ghost" onclick="A.flag()">${S.flags[idx]?'🚩 Retirer le repère':'🚩 Marquer pour y revenir'}</button>
+<div class="row" style="margin-top:12px">
+  <button type="button" class="ghost" onclick="A.ltGo(${Math.max(0,idx-1)})" ${idx===0?'disabled':''}>← Précédent</button>
+  ${idx+1<qs.length?`<button type="button" onclick="A.ltGo(${idx+1})">Suivant →</button>`:`<button type="button" class="grn" onclick="A.ltFinish()">Valider ma copie</button>`}
+</div>
+</div>
+<button type="button" class="sec" onclick="A.ltFinish()">Valider ma copie et voir mon bilan</button>
+${S.isHost?`<button type="button" class="ghost" onclick="A.finishLiveForAll()">Clôturer la session et afficher le classement général pour tous</button>`:''}
+</div>`;
+  }
+  const q=r.questions[r.idx],letters=Object.keys(q.choices).sort();
+  const n=S.players.filter(p=>p.answers&&p.answers[r.idx]!==undefined).length;
+  return `${vWaveBadge()}<div class="top"><span>Question ${r.idx+1} / ${r.questions.length}</span><span id="timer" class="timer">…</span></div>
+<div class="bar"><div id="bar"></div></div>
+<div class="card"><p class="q" style="white-space:pre-line">${esc(q.question)}</p>
+${figs(q)}
+${letters.map(l=>`<button class="choice ${S.sel.includes(l)?'on':''}" ${S.submitted?'disabled':''} onclick="A.toggle('${l}')"><b>${l}</b><span>${esc(q.choices[l])}</span></button>`).join('')}
+<button ${S.submitted?'disabled':''} onclick="A.submit()">${S.submitted?'Réponse envoyée ✓':'Valider'}</button>
+${(!S.lastLiveGood && S.lastLivePraise)?`<p class="muted center" style="color:var(--pr);font-weight:700">${esc(S.lastLivePraise)}</p>`:''}
+<p class="muted center">${n} / ${S.players.length} ont répondu · plusieurs réponses possibles</p></div>
+${S.isHost?`<button class="ghost" onclick="A.skip()">Passer à la suite (hôte)</button>`:''}`;}
+
+function vSoloTablet(){
+  const r=S.room, qs=S.soloQuestions||r.questions||[], idx=S.soloIdx, q=qs[idx], letters=Object.keys(q.choices).sort();
+  const sel=S.soloAnswers[idx]||[];
+  const rem=Math.max(0,S.soloTotalSec-Math.floor((Date.now()-S.soloStartedAt)/1000));
+  const ansCount=Object.keys(S.soloAnswers).filter(k=>(S.soloAnswers[k]||[]).length>0).length;
+  return `${vWaveBadge()}<div class="tabShell">
+<div class="tabBar"><div><b>📱 ${S.soloQuestions?'Rattrapage de mes erreurs':'Mode Tablette'} · ${esc(S.pseudo||'Candidat')}</b><div style="font-size:12px;opacity:.8">${esc(r.title)} · ${ansCount}/${qs.length} répondus · ${paceTxt(rem,qs.length,ansCount)}</div></div><span id="soloTimer" class="timer">${fmtClock(rem)}</span></div>
+<div class="qNav">${qs.map((_,i)=>`<button type="button" class="qNum ${i===idx?'cur':((S.soloAnswers[i]||[]).length?'done':'')} ${S.flags[i]?'fl':''}" onclick="A.soloGo(${i})">${i+1}</button>`).join('')}</div>
+<div class="card"><p class="q" style="white-space:pre-line">QCM ${idx+1} — ${esc(q.question)}</p>
+${figs(q)}
+${letters.map(l=>`<button class="choice ${sel.includes(l)?'on':''}" onclick="A.toggle('${l}')"><b>${l}</b><span>${esc(q.choices[l])}</span></button>`).join('')}
+<button type="button" class="ghost" onclick="A.flag()">${S.flags[idx]?'🚩 Retirer le repère':'🚩 Marquer pour y revenir'}</button>
+<div class="row" style="margin-top:12px">
+  <button type="button" class="ghost" onclick="A.soloGo(${Math.max(0,idx-1)})" ${idx===0?'disabled':''}>← Précédent</button>
+  ${idx+1<qs.length?`<button type="button" onclick="A.soloGo(${idx+1})">Suivant →</button>`:`<button type="button" class="grn" onclick="A.soloFinish()">Terminer et voir ma correction</button>`}
+</div>
+</div>
+<button type="button" class="sec" onclick="A.soloFinish()">Rendre ma copie maintenant</button>
+</div>`;}
+
+function renderDetailedCorrectionList(det, grading){
+  return det.filter(d=>!S.onlyErr||d.d>0).map(d=>{
+    const letters=Object.keys(d.q.choices).sort();
+    const badgeTxt=d.d===0?(grading==='anat'?'Excellent · Tout juste (+1 pt)':'Excellent · Sans faute (+1 pt)'):(grading==='anat'?`Raté (anatomie : 0 pt)`:`${d.d} erreur${d.d>1?'s':''} · +${d.pts} pt`);
+    const refl=reflexLine(d);
+    return `<div class="card"><div class="top"><span>QCM ${d.i+1}</span>
+<span class="badge" style="background:${d.d===0?'var(--ok)':'var(--ko)'}">${badgeTxt}</span></div>
+<p class="q" style="white-space:pre-line">${esc(d.q.question)}</p>
+${figs(d.q)}
+${letters.map(l=>{const ch=d.sel.includes(l),tr=d.q.correct.includes(l);
+ const cls=tr&&ch?'good':tr&&!ch?'miss':!tr&&ch?'bad':'';
+ const tag=tr&&ch?'Vrai · bien coché':tr&&!ch?'Vrai · oublié':!tr&&ch?'Faux · coché à tort':'';
+ return `<div class="it ${cls}"><b>${l}</b><div>${tag?`<span class="tag">${tag}</span>`:''}${esc(d.q.choices[l])}</div></div>`;}).join('')}
+<p class="muted">Ta réponse : <b>${d.sel.join(', ')||'aucune'}</b> · Attendu : <b>${d.q.correct.join(', ')||'aucune'}</b></p>
+${refl?`<div class="reflexBox">⚡ ${esc(refl)}</div>`:''}
+${d.q.explanation?`<div class="expl">${esc(d.q.explanation)}</div>`:''}</div>`;
+  }).join('');
+}
+
+function vSoloResults(){
+  const qs=S.soloQuestions||S.room.questions||[], grading=S.room.grading||'pass';
+  let pts=0, perfect=0;
+  const det=qs.map((q,i)=>{
+    const sel=S.soloAnswers[i]||[];
+    const sc=score(sel,q.correct,Object.keys(q.choices).sort(),grading);
+    pts+=sc.pts; if(sc.d===0) perfect++;
+    return {q,i,sel,...sc};
+  });
+  const errs=det.filter(d=>d.d>0).length;
+  bookSync(det,grading,S.soloQuestions?'r':'s');
+  const ratio=qs.length?pts/qs.length:0;
+  const tabDone=S.players.filter(p=>p.tabletDone).sort((a,b)=>(b.tabletPts||0)-(a.tabletPts||0));
+  const hostBoard=(S.isHost && !S.soloQuestions && tabDone.length)?`<div class="card"><b>👑 Notes Tablette du groupe (${tabDone.length} copie${tabDone.length>1?'s':''} rendue${tabDone.length>1?'s':''} · visible uniquement par toi)</b>${tabDone.map((p,i)=>`<div class="rank ${p.uid===S.uid?'me':''}"><span>${i+1}. ${esc(p.pseudo)} (${p.tabletPerfect||0}/${p.tabletTotal||qs.length} sans faute)</span><span>${Number(p.tabletPts||0).toFixed(1)} / ${p.tabletTotal||qs.length} · <b>${n20(Number(p.tabletPts||0),p.tabletTotal||qs.length)}/20</b></span></div>`).join('')}</div>`:'';
+  return `<div class="coachBox"><span class="coachTag">Coach PASS'Clap · ${esc(S.pseudo||'Candidat')}</span><p style="margin:0;font-weight:600">${esc(coachBanner(S.pseudo,ratio,errs))}</p></div>
+<div class="card center"><h1>${S.soloQuestions?'Bilan Rattrapage 🎯':'Bilan Tablette 🎉'}</h1><p>Ton score : <b style="font-size:26px">${pts.toFixed(1)} / ${qs.length}</b><br>Note : <b style="font-size:22px">${n20(pts,qs.length)} / 20</b><br><span class="muted">${perfect} QCM sans faute · ${grading==='anat'?'mode anatomie (tout ou rien)':'barème progressif'}</span></p></div>
+${hostBoard}
+<div class="row"><button class="${S.onlyErr?'ghost':''}" onclick="A.err(false)">Tout (${qs.length})</button><button class="${S.onlyErr?'':'ghost'}" onclick="A.err(true)">Mes erreurs (${errs})</button></div>
+<div style="margin-top:12px">${renderDetailedCorrectionList(det,grading)||'<div class="card center">Aucune erreur, formidable ! 🎯</div>'}</div>
+${errs>0?`<button type="button" class="grn" onclick="A.soloErr()">🔁 Refaire uniquement mes erreurs (${errs} QCM)</button>`:''}
+<button type="button" class="ghost" onclick="A.soloStart()">📱 Reprendre toute l'épreuve (${(S.room.questions||[]).length} QCM)</button>
+<button type="button" class="sec" onclick="A.leave()">Retour à l'accueil</button>`;
+}
+
+function vResults(){
+  const qs=S.room.questions, grading=S.room.grading||'pass';
+  const stats=S.players.map(p=>{
+    let pts=0,perfect=0;
+    const det=qs.map((q,i)=>{const sel=p.answers?.[i]||[];const sc=score(sel,q.correct,Object.keys(q.choices).sort(),grading);pts+=sc.pts;if(sc.d===0)perfect++;return{q,i,sel,...sc};});
+    return{...p,pts,perfect,det};
+  }).sort((a,b)=>b.pts-a.pts);
+  const me=stats.find(p=>p.uid===S.uid)||stats[0]; if(!me) return '<div class="card">Chargement…</div>';
+  const errs=me.det.filter(d=>d.d>0).length;
+  bookSync(me.det,grading,'l');
+  const ratio=qs.length?me.pts/qs.length:0;
+  const list=renderDetailedCorrectionList(me.det,grading);
+  const lt=isLT(), totalSec=(Number(S.room.tabletMinutes)||90)*60;
+  const timeUp=lt&&S.room.startAt&&(now()-S.room.startAt)/1000>=totalSec;
+  const doneN=S.players.filter(p=>p.liveTabletDone).length;
+  const rankReady=!lt||S.room.status==='finished'||timeUp||(S.players.length>0&&doneN>=S.players.length);
+  const rankHtml=rankReady
+    ? `<div class="card"><b>🏆 Classement général (${stats.length} participants)</b>${stats.map((p,i)=>`<div class="rank ${p.uid===S.uid?'me':''}"><span>${i+1}. ${esc(p.pseudo)}</span><span>${p.pts.toFixed(1)} pts · <b>${n20(p.pts,qs.length)}/20</b></span></div>`).join('')}</div>`
+    : `<div class="card center"><b>⏳ Classement général : bientôt</b><p class="muted" style="margin:6px 0">${doneN} / ${S.players.length} copies rendues. Ton résultat est déjà là, juste en dessous. Le classement apparaît dès que tout le monde a fini (ou à la fin du temps).</p><div>${S.players.map(p=>`<span class="pill">${p.liveTabletDone?'✅':'✍️'} ${esc(p.pseudo)}${p.uid===S.uid?' (toi)':''}</span>`).join('')}</div>${S.isHost?`<button type="button" class="ghost" onclick="A.finishLiveForAll()">Clôturer maintenant et afficher le classement</button>`:''}</div>`;
+  return `<div class="coachBox"><span class="coachTag">Coach PASS'Clap · ${esc(me.pseudo)}</span><p style="margin:0;font-weight:600">${esc(coachBanner(me.pseudo,ratio,errs))}</p></div>
+<div class="card center"><h1>Terminé 🎉</h1><p>Ton score : <b style="font-size:26px">${me.pts.toFixed(1)} / ${qs.length}</b><br>Note : <b style="font-size:22px">${n20(me.pts,qs.length)} / 20</b><br><span class="muted">${me.perfect} QCM sans faute · ${grading==='anat'?'mode anatomie (tout ou rien)':'barème progressif (0 faute = 1 · 1 = 0,5 · 2 = 0,2 · 3+ = 0)'}</span></p></div>
+${rankHtml}
+<div class="row"><button class="${S.onlyErr?'ghost':''}" onclick="A.err(false)">Tout (${qs.length})</button><button class="${S.onlyErr?'':'ghost'}" onclick="A.err(true)">Mes erreurs (${errs})</button></div>
+<div style="margin-top:12px">${list||'<div class="card center">Aucune erreur, bravo ! 🎯</div>'}</div>
+${errs>0?`<button type="button" class="grn" onclick="A.soloErr()">🔁 Refaire uniquement mes erreurs (${errs} QCM)</button>`:''}
+<button type="button" class="ghost" onclick="A.soloStart()">📱 Reprendre toute l'épreuve (${qs.length} QCM)</button>
+<button type="button" class="sec" onclick="A.leave()">Retour à l'accueil</button>`;}
+function render(){
+  if(!$app) return;
+  let h;
+  if(S.view==='solo_tablet' && S.room) h=vSoloTablet();
+  else if(S.view==='solo_results' && S.room) h=vSoloResults();
+  else if(S.room){
+    if(S.room.status==='lobby') h=vLobby();
+    else if(S.room.status==='active') h=(isLT() && S.liveTabletDone)?vResults():vQuiz();
+    else h=vResults();
+  }
+  else h=S.view==='setup'?vSetup():vLanding();
+  $app.innerHTML=vHeader()+(!S.room&&S.view!=='setup'?h:'<div class="narrow">'+h+'</div>');
+}
+
+/* ---------- Pont HTML -> JS ---------- */
+async function loadLib(){
+  try{const r=await fetch('data/manifest.json');if(!r.ok)throw 0;S.lib=await r.json();}catch(e){S.libErr=true;}
+  render();
+}
+function applyPick(){
+  const n=S.libQ.length,a=Math.max(1,+S.pick.from||1),b=Math.min(n,+S.pick.to||n);
+  S.setup.json=JSON.stringify(S.libQ.slice(a-1,Math.max(a,b)));render();
+}
+const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('pc_local',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const tx=r.result.transaction('kv',mode);const q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);};r.onerror=()=>rej(r.error);});
+const idbSet=(k,v)=>idb('readwrite',st=>st.put(v,k)).catch(()=>{});
+const idbGet=k=>idb('readonly',st=>st.get(k)).catch(()=>undefined);
+const pdfWorker=()=>{if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';};
+function setLib(data,man){
+  const guessUe=id=>/^UE1/.test(id)?'UE1':/^UE2/.test(id)?'UE2':/^UE5/.test(id)?'UE5':/^CHIMIE/.test(id)?'Chimie (UEDs)':/^Chimie/.test(id)?'Chimie':/^Physique/.test(id)?'Physique':/^Anglais/.test(id)?'Anglais':'Autres';
+  const guessTheme=(id,m)=>{
+    if(m&&m.theme) return m.theme;
+    const match=String(id||'').match(/^CHIMIE_P\d+_([a-zA-Z]+)/i);
+    const map={thermo:'Thermodynamique',cinet:'Cinétique',cours:'Cours',spectro:'Spectroscopie',reac:'Réactions'};
+    if(match && map[match[1].toLowerCase()]) return map[match[1].toLowerCase()];
+    return (m&&m.ue)||guessUe(id);
+  };
+  const order=(man||[]).map(x=>x.id);
+  const lib=Object.keys(data).map(id=>{const m=(man||[]).find(x=>x.id===id)||{};const arr=data[id];
+    return {id,titre:m.titre||id.replace(/_/g,' '),ue:m.ue||guessUe(id),theme:guessTheme(id,m),n:arr.length,figures:arr.filter(q=>(q.figs&&q.figs.length)||(q.images&&q.images.length)||(q.enonce&&q.enonce.length)).length};});
+  lib.sort((a,b)=>{const ia=order.indexOf(a.id),ib=order.indexOf(b.id);if(ia>=0&&ib>=0)return ia-ib;return a.id.localeCompare(b.id);});
+  S.libData=data; S.libMan=man||[]; S.lib=lib; S.pick={theme:'',id:'',from:1,to:1}; S.libQ=null; S.setup.json='';
+  if(lib.length===1) pickSubject(lib[0].id); else render();
+}
+async function loadLocal(inp){
+  const files=[...(inp.files||[])]; if(!files.length) return;
+  try{
+    let data={}; let man=null;
+    const take=(name,txt)=>{const base=name.split('/').pop(); if(!/\.json$/i.test(base)) return; const id=base.replace(/\.json$/i,''); const v=JSON.parse(txt); if(id==='manifest') man=v; else if(Array.isArray(v)&&v.length) data[id]=v;};
+    for(const f of files){
+      if(/\.zip$/i.test(f.name)){
+        if(!window.JSZip) throw new Error('jszip');
+        const z=await JSZip.loadAsync(await f.arrayBuffer());
+        for(const n of Object.keys(z.files)){ if(!z.files[n].dir) take(n,await z.files[n].async('string')); }
+      } else take(f.name,await f.text());
+    }
+    if(!Object.keys(data).length) throw new Error('vide');
+    setLib(data,man); idbSet('pack',{data,man});
+    toast(Object.keys(data).length+' sujet(s) chargé(s) ✓');
+  }catch(e){console.error(e);toast('Paquet invalide : choisis le fichier .zip des sujets');}
+  inp.value='';
+}
+async function loadPdf(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  try{
+    if(!window.pdfjsLib) throw new Error('pdf.js');
+    pdfWorker();
+    const buf=await f.arrayBuffer(); const keep=buf.slice(0);
+    PF.doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise; idbSet('pdf',keep);
+    PF.cache={};PF.busy={};
+    toast('PDF chargé ✓ ('+PF.doc.numPages+' pages) : il doit correspondre au zip des sujets chargé');
+  }catch(e){console.error(e);toast('Impossible de lire ce PDF');}
+  inp.value='';render();
+}
+async function pickSubject(id){
+  S.pick.id=id;
+  if(!id){S.libQ=null;S.setup.json='';return render();}
+  if(S.libData&&S.libData[id]){
+    S.libQ=S.libData[id]; S.pick.from=1; S.pick.to=S.libQ.length;
+    const m=S.lib.find(x=>x.id===id);
+    if(m){ const themed=/^\d+ · /.test(m.ue||''); S.setup.title=themed?('Séance '+m.ue.replace(/^\d+ · /,'').replace(/ \(\d+ QCM\)$/,'')+' – '+String(m.titre).split(' · ')[0]):('Séance '+m.titre); }
+    return applyPick();
+  }
+  try{
+    const r=await fetch('data/'+id+'.json');if(!r.ok)throw 0;
+    S.libQ=await r.json();S.pick.from=1;S.pick.to=S.libQ.length;
+    const m=S.lib.find(x=>x.id===id);if(m)S.setup.title='Séance '+m.titre;
+    applyPick();
+  }catch(e){toast('Sujet introuvable');}
+}
+function pickTheme(themeName){
+  S.pick.theme=themeName||'';
+  S.pick.id='';
+  S.libQ=null;
+  S.setup.json='';
+  if(S.pick.theme) S.setup.title='Séance '+S.pick.theme;
+  render();
+}
+function pickWholeTheme(themeName){
+  if(!themeName||!S.libData) return;
+  const items=(S.lib||[]).filter(m=>m.theme===themeName);
+  const merged=[];
+  items.forEach(m=>{
+    const arr=S.libData[m.id];
+    if(Array.isArray(arr)) merged.push(...arr);
+  });
+  if(!merged.length) return toast('Aucun QCM trouvé pour ce thème');
+  S.pick.theme=themeName;
+  S.pick.id='';
+  S.libQ=merged;
+  S.pick.from=1;
+  S.pick.to=merged.length;
+  S.setup.title='Séance complète – '+themeName;
+  applyPick();
+  toast(merged.length+' QCM chargés pour « '+themeName+' »');
+}
+window.A={
+  local:loadLocal,
+  pdfpick:()=>{const el=document.getElementById('annPdf');if(el){el.value='';el.click();}},
+  pdfload:loadPdf,
+  pick:pickSubject,
+  range:(k,v)=>{S.pick[k]=v;if(S.libQ)applyPick();},
+  st:(k,v)=>{S.setup[k]=v;if(k==='mode')render();},
+  gkey:v=>{S.geminiKey=v;localStorage.setItem('pc_gemini_key',v);},
+  examDate:v=>{S.examDate=v;localStorage.setItem('pc_exam_date',v);render();},
+  trap:(i,ch)=>{const next=[...(S.trapsChecked||[false,false,false])];next[i]=Boolean(ch);S.trapsChecked=next;},
+  vibeName:v=>{S.vibeName=v;localStorage.setItem('pc_vibe_name',v);render();},
+  vibeImg:v=>{S.vibeImg=v;try{localStorage.setItem('pc_vibe_img',v);}catch(_){}render();},
+  vibeFile:inp=>{
+    const f=inp.files&&inp.files[0]; if(!f) return;
+    const fr=new FileReader();
+    fr.onload=e=>{const im=new Image();im.onload=()=>{
+      const k=160/Math.max(im.width,im.height), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height); A.vibeImg(c.toDataURL('image/jpeg',0.85)); toast('Image enregistrée sur cet appareil ✓');
+    }; im.onerror=()=>toast('Image illisible'); im.src=e.target.result;};
+    fr.readAsDataURL(f); inp.value='';
+  },
+  vibeTheme:k=>{S.vibeTheme=k;localStorage.setItem('pc_vibe_theme',k);render();},
+  file:handleFileSelect,
+  extract:extractWithGemini,
+  go:v=>{S.view=v;render();}, pseudo:v=>{S.pseudo=v;localStorage.setItem('pc_pseudo',v);},
+  jcode:v=>{S.joinCode=v.toUpperCase();}, join:()=>joinRoom(S.joinCode), create:createRoom, leave,
+  copy:()=>{
+    const url=location.origin+location.pathname+'?room='+S.code;
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(()=>toast('Lien copié !')).catch(()=>{});
+        return;
+      }
+    }catch(_){}
+    const ta=document.createElement('textarea');
+    ta.value=url;
+    document.body.appendChild(ta);
+    ta.select();
+    try{document.execCommand('copy');toast('Lien copié !');}catch(_){toast(url);}
+    document.body.removeChild(ta);
+  },
+  start:(tabletLive=false)=>startQuiz(tabletLive,(document.getElementById(tabletLive?'ltMin':'liveSec')||{}).value), toggle, submit,
+  flag:()=>{const k=S.view==='solo_tablet'?S.soloIdx:S.liveTabletIdx; S.flags={...S.flags,[k]:!S.flags[k]}; render();},
+  preset:(m,g)=>{S.setup.tabletMinutes=m; S.setup.grading=g; render();},
+  book:startBook,
+  ltGo:i=>{S.liveTabletIdx=Math.max(0,Math.min((S.room?.questions?.length||1)-1,i));render();},
+  ltToggle:toggleLiveTablet,
+  ltFinish:()=>submitLiveTablet(true),
+  finishLiveForAll:async()=>{
+    await submitLiveTablet(true);
+    if(S.isHost && firebaseReady && db && S.code) updateDoc(roomRef(S.code),{status:'finished'}).catch(()=>{});
+  },
+  skip:()=>S.room&&advance(S.room.idx),
+  soloStart:startSoloReplay,
+  soloErr:startSoloErrorsReplay,
+  soloGo:i=>{const len=(S.soloQuestions||S.room?.questions||[]).length||1;S.soloIdx=Math.max(0,Math.min(len-1,i));render();},
+  soloFinish:finishSoloReplay,
+  err:b=>{S.onlyErr=b;render();}
+};
+
+const urlRoom=new URLSearchParams(location.search).get('room');
+if(urlRoom) S.joinCode=urlRoom.toUpperCase().slice(0,6);
+
+(async function init(){
+  await loadLib();
+  const savedPack=await idbGet('pack');
+  if(savedPack && savedPack.data && Object.keys(savedPack.data).length){
+    setLib(savedPack.data,savedPack.man);
+  }
+  const savedPdf=await idbGet('pdf');
+  if(savedPdf && window.pdfjsLib){
+    try{
+      pdfWorker();
+      PF.doc=await pdfjsLib.getDocument({data:new Uint8Array(savedPdf)}).promise;
+      render();
+    }catch(_){}
+  }
+})();
+
+if(!firebaseReady || !auth){
+  render();
+}else{
+  onAuthStateChanged(auth, async u=>{
+    if(!u) return;
+    S.uid=u.uid; await syncClock();
+    const saved=localStorage.getItem('pc_code');
+    if(saved && S.pseudo && !urlRoom) joinRoom(saved);
+    else if(urlRoom && S.pseudo) joinRoom(urlRoom);
+  });
+  signInAnonymously(auth).catch(e=>{console.error(e);toast("Connexion Firebase impossible : active l'authentification anonyme");});
+}
+</script>
+</body>
+</html>
